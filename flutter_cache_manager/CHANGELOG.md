@@ -1,3 +1,7 @@
+## [3.6.1] - 2026-09-28
+
+* Allows failed resized-image downloads to be retried by clearing completed resize streams ([#439](https://github.com/Baseflow/flutter_cache_manager/issues/439)).
+
 ## [3.6.0] - 2026-11-30
 
 * Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
