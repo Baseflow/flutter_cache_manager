@@ -18,7 +18,7 @@ class CacheObjectProvider extends CacheInfoRepository
   /// Either the path or the database name should be provided.
   /// If the path is provider it should end with '{databaseName}.db',
   /// for example: /data/user/0/com.example.example/databases/imageCache.db
-  CacheObjectProvider({String? path, this.databaseName}) : _path = path;
+  CacheObjectProvider({this._path, this.databaseName});
 
   @override
   Future<bool> open() async {
