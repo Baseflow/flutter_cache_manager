@@ -5,9 +5,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
 
 import 'cache_manager_test.dart';
 import 'helpers/config_extensions.dart';
+import 'helpers/mock_file_service.dart';
 import 'helpers/test_configuration.dart';
 import 'test_images.dart';
 
@@ -126,6 +128,37 @@ void main() {
       var progress = results.whereType<DownloadProgress>().toList();
       config.verifyDownloadCall();
       expect(progress, isNotEmpty);
+    });
+
+    test('Resized image should download again after an error', () async {
+      var config = createTestConfig();
+      var error = HttpExceptionWithStatus(
+        500,
+        'Invalid statusCode: 500',
+        uri: Uri.parse(fileUrl),
+      );
+      var calls = 0;
+      when(
+        config.mockFileService.get(any, headers: anyNamed('headers')),
+      ).thenAnswer((_) async {
+        calls++;
+        if (calls == 1) throw error;
+        return TestResponse();
+      });
+      var cacheManager = TestCacheManager(config);
+
+      // Stops listening at the error, like CachedNetworkImage does.
+      await expectLater(
+        cacheManager.getImageFile(fileUrl, maxWidth: 100).first,
+        throwsA(error),
+      );
+      var result =
+          await cacheManager.getImageFile(fileUrl, maxWidth: 100).last
+              as FileInfo;
+
+      var image = await result.file.readAsBytes();
+      await verifySize(image, 100, 100);
+      config.verifyDownloadCall(2);
     });
   });
 

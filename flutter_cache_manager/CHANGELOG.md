@@ -1,3 +1,7 @@
+## [3.6.1] - 2026-12-03
+
+* Fixes the next `getImageFile` call with `maxWidth` or `maxHeight` ending without a file or an error after a listener stopped listening early, for example on a download error ([#439](https://github.com/Baseflow/flutter_cache_manager/issues/439)).
+
 ## [3.6.0] - 2026-11-30
 
 * Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
