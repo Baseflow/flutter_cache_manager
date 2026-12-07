@@ -73,8 +73,13 @@ mixin ImageCacheManager on BaseCacheManager {
       ).asBroadcastStream();
       _runningResizes[resizedKey] = runningResize;
     }
-    yield* runningResize;
-    _runningResizes.remove(resizedKey);
+    try {
+      yield* runningResize;
+    } finally {
+      // Also when the listener cancels, for example on a download error.
+      // Otherwise the next call would get the finished stream and no file.
+      _runningResizes.remove(resizedKey);
+    }
   }
 
   final Map<String, Stream<FileResponse>> _runningResizes = {};
