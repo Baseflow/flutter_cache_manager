@@ -1,3 +1,7 @@
+## [3.6.0] - 2026-11-30
+
+* Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## [3.5.0] - 2026-11-04
 
 * **DEPRECATION** Deprecates `supportedFileNames`: whether an image is resized is now decided by the image engine from the file's content instead of from the file extension derived from the `Content-Type` header of the response ([#475](https://github.com/Baseflow/flutter_cache_manager/pull/475))

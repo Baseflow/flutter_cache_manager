@@ -1,12 +1,13 @@
 name: flutter_cache_manager
 description: Generic cache manager for flutter. Saves web files on the storages of the device and saves the cache info using sqflite.
-version: 3.5.0
+version: 3.6.0
 homepage: https://github.com/Baseflow/flutter_cache_manager
 topics:
   - cache
   - cache-manager
 environment:
-  sdk: '>=3.8.0 <4.0.0'
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 
 dependencies:
   clock: ^1.1.2
