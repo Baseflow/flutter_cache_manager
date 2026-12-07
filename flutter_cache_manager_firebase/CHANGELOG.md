@@ -1,3 +1,7 @@
+## [2.2.0] - 2026-11-30
+
+* Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
+
 ## [2.1.4] - 2026-09-15
 
 * Modernizes GitHub Actions CI (combined quality job, pinned Flutter 3.47.4, Dependabot for actions)
