@@ -1,3 +1,7 @@
+## [3.6.1] - 2026-12-12
+
+* Fixes invalid cache filenames on Windows when a server returns a wildcard content type such as `application/*` ([#435](https://github.com/Baseflow/flutter_cache_manager/issues/435)).
+
 ## [3.6.0] - 2026-11-30
 
 * Raises the minimum SDK to Dart 3.12 and Flutter 3.44.
