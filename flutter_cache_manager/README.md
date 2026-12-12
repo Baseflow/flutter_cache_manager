@@ -81,6 +81,57 @@ class CustomCacheManager {
   );
 }
 ```
+
+## Testing a widget that displays download progress
+
+Pass the stream from `getFileStream(url, withProgress: true)` to your widget.
+In a widget test, supply the events yourself. This keeps the test independent
+of HTTP requests and platform plugins such as `path_provider`.
+
+<details>
+<summary>Test the example app's DownloadPage</summary>
+
+Save this as `test/widget_test.dart` in the example app and run
+`flutter test test/widget_test.dart` from that directory.
+
+```dart
+import 'package:example/plugin_example/download_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('shows download progress', (tester) async {
+    final stream = Stream<FileResponse>.value(
+      const DownloadProgress('https://example.invalid/file', 100, 25),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DownloadPage(
+          fileStream: stream,
+          downloadFile: () {},
+          clearCache: () {},
+          removeFile: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final indicator = tester.widget<CircularProgressIndicator>(
+      find.byType(CircularProgressIndicator),
+    );
+    expect(indicator.value, 0.25);
+  });
+}
+```
+
+The first frame subscribes to the stream. The next `pump()` shows 25%
+progress (25 of 100 bytes). If your widget takes a `BaseCacheManager` directly,
+extend Flutter's `Fake`, implement `BaseCacheManager`, and override just the
+methods the widget calls.
+
+</details>
+
 ## Frequently Asked Questions
 - [How are the cache files stored?](#how-are-the-cache-files-stored)
 - [When are the cached files updated?](#when-are-the-cached-files-updated)
