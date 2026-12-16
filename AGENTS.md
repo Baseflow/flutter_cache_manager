@@ -37,7 +37,7 @@ This package is primarily a **Dart/Flutter library** (file download + disk cache
 | `flutter_cache_manager` | Core cache manager: download, store, and serve files with configurable TTL / capacity |
 | `flutter_cache_manager_firebase` | Optional `FileService` / cache manager integration for `firebase_storage` (`gs://` → HTTPS) |
 
-There is no Melos workspace. Each package has its own `pubspec.yaml`, tests, and CI workflow.
+There is no Melos workspace. Each package has its own `pubspec.yaml`, tests, and release workflow.
 
 ## Architecture overview
 
@@ -76,8 +76,9 @@ Custom `Config` can override `repo`, `fileSystem`, and `fileService`. Prefer ext
 - Firebase package: `flutter_cache_manager_firebase/lib/`
 - Example app: `flutter_cache_manager/example/`
 - CI:
-  - `.github/workflows/build.yaml` — `flutter_cache_manager`
-  - `.github/workflows/build-firebase.yaml` — `flutter_cache_manager_firebase`
+  - `.github/workflows/build.yaml` — every pull request (both packages), plus pushes to `main` and release tags of `flutter_cache_manager`. Jobs are skipped when nothing relevant changed; `ci-result` always reports the final result
+  - `.github/workflows/build-firebase.yaml` — pushes to `main` and release tags of `flutter_cache_manager_firebase`
+  - `.github/workflows/firebase-quality.yaml` — the `flutter_cache_manager_firebase` checks, called by both workflows above
 
 ## Where to make changes
 

@@ -1,5 +1,6 @@
 name: build firebase
 
+# Pull requests are checked by build.yaml.
 on:
   workflow_dispatch:
 
@@ -10,11 +11,7 @@ on:
     paths:
       - "flutter_cache_manager_firebase/**"
       - ".github/workflows/build-firebase.yaml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "flutter_cache_manager_firebase/**"
-      - ".github/workflows/build-firebase.yaml"
+      - ".github/workflows/firebase-quality.yaml"
 
 permissions:
   contents: read
@@ -29,34 +26,7 @@ env:
 jobs:
   quality:
     name: Format, Analyze & Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    defaults:
-      run:
-        working-directory: ./flutter_cache_manager_firebase
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: "stable"
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - name: Download dependencies
-        run: flutter pub get
-
-      - name: Run Dart Format
-        run: dart format --set-exit-if-changed .
-
-      - name: Run Flutter Analyzer
-        run: flutter analyze
-
-      - name: Run unit tests
-        run: flutter test --coverage
+    uses: ./.github/workflows/firebase-quality.yaml
 
   publish_cache_manager_firebase:
     if: ${{ github.ref_type == 'tag' }}
