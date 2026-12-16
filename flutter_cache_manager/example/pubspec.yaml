@@ -8,7 +8,7 @@ environment:
 
 dependencies:
   baseflow_plugin_template: ^2.2.1
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   flutter:
     sdk: flutter
   flutter_cache_manager:
