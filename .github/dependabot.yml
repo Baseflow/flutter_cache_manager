@@ -1,15 +1,55 @@
 version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
+
+# One pull request per package per month.
+multi-ecosystem-groups:
+  flutter_cache_manager:
     schedule:
-      interval: monthly
+      interval: "monthly"
+    commit-message:
+      prefix: "[flutter_cache_manager]"
+  flutter_cache_manager_firebase:
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "[flutter_cache_manager_firebase]"
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
     groups:
       github-actions:
-        patterns:
-          - "*"
+        patterns: ["*"]
+    # Workflows pin major tags, which already pick up minor and patch releases.
     ignore:
       - dependency-name: "*"
-        update-types:
-          - "version-update:semver-minor"
-          - "version-update:semver-patch"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+
+  # flutter_cache_manager
+  - package-ecosystem: "pub"
+    directory: "/flutter_cache_manager"
+    patterns: ["*"]
+    multi-ecosystem-group: "flutter_cache_manager"
+  - package-ecosystem: "pub"
+    directory: "/flutter_cache_manager/example"
+    patterns: ["*"]
+    multi-ecosystem-group: "flutter_cache_manager"
+    # Remove once this example uses material_ui.
+    ignore:
+      - dependency-name: "baseflow_plugin_template"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "gradle"
+    directory: "/flutter_cache_manager/example/android"
+    patterns: ["*"]
+    multi-ecosystem-group: "flutter_cache_manager"
+    ignore:
+      - dependency-name: "dev.flutter.flutter-plugin-loader"
+      - dependency-name: "*"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+
+  # flutter_cache_manager_firebase
+  - package-ecosystem: "pub"
+    directory: "/flutter_cache_manager_firebase"
+    patterns: ["*"]
+    multi-ecosystem-group: "flutter_cache_manager_firebase"
