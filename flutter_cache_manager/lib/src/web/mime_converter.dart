@@ -21,8 +21,9 @@ const _dynamicEndpointExtensions = {'.php', '.asp', '.aspx', '.cgi', '.jsp'};
 
 /// Gets an extension from a specific content type or a safe URL path suffix.
 ///
-/// Specific content types take precedence. Missing or generic content types
-/// use a short alphanumeric URL suffix containing a letter when available.
+/// Specific content types take precedence. Missing or generic content types,
+/// including wildcard subtypes, use a short alphanumeric URL suffix containing
+/// a letter when available.
 /// Known server-side endpoint suffixes are ignored. The result falls back to
 /// `.bin` for generic types or an empty string when the content type is absent.
 String fileExtensionFromContentTypeOrUri(String? contentTypeHeader, Uri? uri) {
@@ -31,6 +32,7 @@ String fileExtensionFromContentTypeOrUri(String? contentTypeHeader, Uri? uri) {
       : ContentType.parse(contentTypeHeader);
 
   if (contentType != null &&
+      contentType.subType != '*' &&
       !_genericContentTypes.contains(contentType.mimeType)) {
     return contentType.fileExtension;
   }

@@ -117,6 +117,33 @@ void main() {
       expect(result.file.path, endsWith('.mp4'));
     });
 
+    test(
+      'Download with application/* and no URL extension uses .bin',
+      () async {
+        final client = MockClient((request) async {
+          return Response(
+            'data',
+            200,
+            headers: {'content-type': 'application/*'},
+          );
+        });
+        final cacheManager = CacheManager(
+          Config(
+            'test',
+            fileSystem: TestFileSystem(),
+            repo: MockCacheInfoRepository(),
+            fileService: HttpFileService(httpClient: client),
+          ),
+        );
+
+        final result = await cacheManager.downloadFile(
+          'https://example.com/imageManager?pngfileid=1234',
+        );
+
+        expect(result.file.path, endsWith('.bin'));
+      },
+    );
+
     test('URL extension is used when content type is missing', () async {
       final client = MockClient((request) async {
         return Response.bytes(Uint8List(16), 200, request: request);
@@ -216,6 +243,8 @@ void main() {
       'application/x-octet-stream',
       'application/force-download',
       'application/download',
+      'image/*',
+      '*/*',
     ]) {
       test(
         'URL extension is used for generic MIME type $contentType',
