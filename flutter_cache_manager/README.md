@@ -104,7 +104,7 @@ class FakeCacheManager extends Fake implements BaseCacheManager {
 }
 ```
 
-The [example widget test](example/test/widget_test.dart) passes the stream from
+The [example widget test](https://github.com/Baseflow/flutter_cache_manager/blob/HEAD/flutter_cache_manager/example/test/widget_test.dart) passes the stream from
 this fake to `DownloadPage` and checks that the indicator shows 25% progress
 (25 of 100 bytes). Run `flutter test test/widget_test.dart` from the example app.
 
