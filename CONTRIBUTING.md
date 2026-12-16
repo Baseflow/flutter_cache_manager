@@ -47,6 +47,14 @@ Send us your pull request:
 
 Each pull request should follow these conventions:
 
-- **One package per PR** — keep changes confined to a single package directory (`flutter_cache_manager/`, `flutter_cache_manager_firebase/`). Cross-package changes require maintainer coordination and are usually split into separate PRs.
+- **One package per PR** — keep changes confined to a single package directory (`flutter_cache_manager/`, `flutter_cache_manager_firebase/`). If your change touches both, see [Changes that span more than one package](#changes-that-span-more-than-one-package).
 - **Bump the version and add a dated CHANGELOG entry** — bump that package's `version:` in `pubspec.yaml` following [semver](https://dart.dev/tools/pub/versioning), and add a matching `## [x.y.z] - YYYY-MM-DD` section to its `CHANGELOG.md`, dated the day you open the pull request. Docs-only and CI-only pull requests skip this step. Entries should follow the style conventions also used by Flutter which can be found in their [CHANGELOG style guide](https://github.com/flutter/flutter/blob/master/docs/ecosystem/contributing/README.md#changelog-style).
 
+## Changes that span more than one package
+
+Open one pull request per package. Each package has its own version and is released on its own, so maintainers need to merge and publish them one at a time. Skip any package your change does not touch.
+
+1. `flutter_cache_manager`. The Firebase package depends on it, so it is merged and published first.
+2. `flutter_cache_manager_firebase`. If it uses something new from `flutter_cache_manager`, raise its `flutter_cache_manager` constraint to the version that added it. Check new major versions in particular: `^3.4.2` does not allow `4.0.0`.
+
+You can open the second pull request as a draft while you wait. If it uses an unpublished API, it fails CI until the `flutter_cache_manager` version it needs is on pub.dev. Describe the whole change in the first pull request and link the other to it.

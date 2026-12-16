@@ -193,6 +193,27 @@ maintainer adds the bump and the dated entry when merging rather than sending it
 
 Keep public API changes additive and non-breaking where possible; breaking changes need a clear major-version plan and README/CHANGELOG callouts.
 
+### Changes that span packages
+
+Open one pull request per package and skip any package the change does not touch.
+Merge and publish them in this order:
+
+1. `flutter_cache_manager`. The Firebase package depends on it.
+2. `flutter_cache_manager_firebase`. If it uses something new from
+   `flutter_cache_manager`, raise its `flutter_cache_manager` constraint to the
+   version that added it. Check new major versions in particular: `^3.4.2` does not
+   allow `4.0.0`.
+
+While preparing them:
+
+- Don't put both packages in one pull request to get CI green. A pull request that
+  uses an unpublished API fails CI until the package it needs is on pub.dev. Keep
+  it a draft until then.
+- Never commit path overrides (`dependency_overrides` or `pubspec_overrides.yaml`).
+- Don't raise a constraint to a version that is not on pub.dev yet.
+- List the merge order in each pull request body. Describe the whole change in the
+  first pull request and link the other to it.
+
 ### PR description style
 
 **Hard requirement**: use the [PR template](.github/PULL_REQUEST_TEMPLATE.md)'s actual
@@ -214,7 +235,7 @@ Fill out the [PR template](.github/PULL_REQUEST_TEMPLATE.md), but keep each sect
 ### PR checklist
 
 - [ ] Project builds for the changed package(s)
-- [ ] This PR only changes one package (or documents why an exception is needed)
+- [ ] This PR only changes one package (see [Changes that span packages](#changes-that-span-packages))
 - [ ] `pubspec.yaml` version bumped and a dated `## [x.y.z] - YYYY-MM-DD` `CHANGELOG.md` entry added in the changed package, following the [Flutter changelog style](https://github.com/flutter/flutter/blob/master/docs/ecosystem/contributing/README.md#changelog-style) (skip for docs-only and CI-only PRs)
 - [ ] Public API documented with `///` doc comments where applicable
 - [ ] Rebased onto `main`
