@@ -1,5 +1,9 @@
 name: build
 
+# Runs on every pull request, for both packages. The `changes` job decides which
+# jobs are needed, and `ci-result` always reports, so make `ci-result` the only
+# required status check. Pushes to main and tags of the Firebase package are
+# handled by build-firebase.yaml.
 on:
   workflow_dispatch:
 
@@ -12,9 +16,6 @@ on:
       - ".github/workflows/build.yaml"
   pull_request:
     branches: [main]
-    paths:
-      - "flutter_cache_manager/**"
-      - ".github/workflows/build.yaml"
 
 permissions:
   contents: read
@@ -27,8 +28,35 @@ env:
   FLUTTER_VERSION: "3.47.4"
 
 jobs:
+  # Only pull requests are filtered here. For other events the filter step is
+  # skipped and the job succeeds, so the flutter_cache_manager jobs all run.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      cache_manager: ${{ steps.filter.outputs.cache_manager }}
+      firebase: ${{ steps.filter.outputs.firebase }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            cache_manager:
+              - 'flutter_cache_manager/**'
+              - '.github/workflows/build.yaml'
+            firebase:
+              - 'flutter_cache_manager_firebase/**'
+              - '.github/workflows/build.yaml'
+              - '.github/workflows/build-firebase.yaml'
+              - '.github/workflows/firebase-quality.yaml'
+
   quality:
     name: Format, Analyze & Test
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.cache_manager == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -60,6 +88,8 @@ jobs:
 
   build_android:
     name: Build Android App
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.cache_manager == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -91,6 +121,8 @@ jobs:
 
   build_ios:
     name: Build iOS App
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.cache_manager == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -117,6 +149,8 @@ jobs:
 
   build_macOS:
     name: Build macOS App
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.cache_manager == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
 
@@ -143,6 +177,8 @@ jobs:
 
   build_windows:
     name: Build Windows App
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.cache_manager == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
 
@@ -169,6 +205,8 @@ jobs:
 
   build_linux:
     name: Build Linux App
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.cache_manager == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -201,6 +239,8 @@ jobs:
 
   build_web:
     name: Build Web App
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.cache_manager == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -224,6 +264,35 @@ jobs:
       - name: Run Web build
         run: flutter build web --release
         working-directory: ./flutter_cache_manager/example
+
+  firebase:
+    name: Firebase
+    needs: changes
+    if: needs.changes.outputs.firebase == 'true'
+    uses: ./.github/workflows/firebase-quality.yaml
+
+  # Skipped jobs count as passed. Every job that a pull request can run must be
+  # listed in `needs`.
+  ci-result:
+    needs:
+      [
+        changes,
+        quality,
+        build_android,
+        build_ios,
+        build_macOS,
+        build_windows,
+        build_linux,
+        build_web,
+        firebase,
+      ]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if a needed job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
 
   publish_cache_manager:
     if: ${{ github.ref_type == 'tag' }}

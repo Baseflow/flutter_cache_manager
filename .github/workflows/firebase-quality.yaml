@@ -1,0 +1,44 @@
+name: firebase quality
+
+# Checks flutter_cache_manager_firebase. Called from build.yaml for pull requests
+# and from build-firebase.yaml for pushes, tags and manual runs.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.47.4"
+
+jobs:
+  quality:
+    name: Format, Analyze & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        working-directory: ./flutter_cache_manager_firebase
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Download dependencies
+        run: flutter pub get
+
+      - name: Run Dart Format
+        run: dart format --set-exit-if-changed .
+
+      - name: Run Flutter Analyzer
+        run: flutter analyze
+
+      - name: Run unit tests
+        run: flutter test --coverage
