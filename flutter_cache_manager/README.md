@@ -81,6 +81,33 @@ class CustomCacheManager {
   );
 }
 ```
+
+## Testing a widget that displays download progress
+
+If your widget takes a `BaseCacheManager`, inject a fake in your widget test.
+Extend Flutter's `Fake` and override the methods your widget calls. For a widget
+that uses `getFileStream(url, withProgress: true)`, return a `DownloadProgress`
+event to test the UI without HTTP requests or platform plugins.
+
+```dart
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class FakeCacheManager extends Fake implements BaseCacheManager {
+  @override
+  Stream<FileResponse> getFileStream(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+  }) => Stream.value(DownloadProgress(url, 100, 25));
+}
+```
+
+The [example widget test](https://github.com/Baseflow/flutter_cache_manager/blob/HEAD/flutter_cache_manager/example/test/widget_test.dart) passes the stream from
+this fake to `DownloadPage` and checks that the indicator shows 25% progress
+(25 of 100 bytes). Run `flutter test test/widget_test.dart` from the example app.
+
 ## Frequently Asked Questions
 - [How are the cache files stored?](#how-are-the-cache-files-stored)
 - [When are the cached files updated?](#when-are-the-cached-files-updated)
